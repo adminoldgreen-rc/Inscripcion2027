@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Inscripción - Old Green Rugby Club</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="container" id="contenedorPrincipal">
+
+      <!-- ENCABEZADO -->
+      <div class="header-container" id="encabezadoForm">
+        <img src="https://lh3.googleusercontent.com/d/1cQjYS4OSTarhZt0VKmGoNd_dqKrU69rP" alt="Logo Old Green Rugby Club" class="header-logo">
+        <div class="header-text">
+          <h2>Ficha de Inscripción 2027</h2>
+          <p>Old Green Rugby Club</p>
+          <p class="version-tag">Versión 1.0</p>
+        </div>
+      </div>
+
+      <!-- PASO 1: SELECCIÓN DE CATEGORÍA Y REGLAMENTO -->
+      <div id="paso1">
+        <h3>1. Selección de Categoría y Reglamento</h3>
+
+        <div class="form-group">
+          <label for="categoria">Seleccione su Categoría:</label>
+          <select id="categoria" onchange="mostrarValorTarifa()">
+            <option value="">-- Seleccione Categoría --</option>
+            <option value="M6 - M10">Escuelita M6 - M10</option>
+            <option value="M12">Escuelita M12</option>
+            <option value="M13 - M14">M13 - M14</option>
+            <option value="M16">M16</option>
+            <option value="M18">M18</option>
+            <option value="Femenina">Femenina</option>
+            <option value="Adulta">Adulta</option>
+          </select>
+        </div>
+
+        <div id="precioBox" class="price-box">
+          <h3>Aranceles 2027</h3>
+          <div>
+            Valor Mensualidad: <span id="valorMensualidad">$0</span>
+          </div>
+        </div>
+
+        <div id="seccionReglamento" class="hidden" style="margin-top: 22px;">
+          <h3>Reglamento Interno</h3>
+          <p style="font-size: 0.94rem; margin-top: 0;">Puedes descargar el reglamento en PDF para su revisión detallada:</p>
+
+          <a href="https://drive.google.com/file/d/1B3-8jfUuopIcy-h6a1MaM_QFANmft74i/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn-download" id="btnDescargarReglamento">
+            📄 Descargar Reglamento Interno (PDF)
+          </a>
+
+          <div class="reglamento-box">
+            <strong>Resumen del Reglamento:</strong><br>
+            1. El pago de la cuota mensual debe realizarse dentro de los primeros 5 días de cada mes.<br>
+            2. Respetar el código de conducta y fair play del club.<br>
+            3. Valores Temporada 2027.<br>
+            4. Importante: Se sugiere contar con seguro de accidente complementario al día.
+          </div>
+
+          <div class="reglamento-box">
+            <strong>Requisitos Aptos Médicos 2027: (todo licenciado/a desde los 14 años en adelante) :</strong><br>
+            • Hombres hasta 34 años: Consulta + perfil lipídico + glicemia + ECG de reposo.<br>
+            • Hombres desde 35 años: Consulta + perfil lipídico + glicemia + creatinina + test de esfuerzo.<br>
+            • Mujeres hasta 39 años: Consulta + perfil lipídico + glicemia + hemograma + ferritina + ECG de reposo.<br>
+            • Mujeres desde 40 años: Consulta + perfil lipídico + glicemia + hemograma + ferritina + test de esfuerzo.<br>
+          </div>
+
+          <div class="reglamento-box">
+            <strong>Nota :</strong><br>
+            Entendiendo que la temporada 2027 comienza el 13 de Marzo, la Fecha límite de licenciamiento con su apto médico será el 7 de marzo de 2027 para su revisión. Todos los Aptos Médicos realizados durante Diciembre de 2026 serán válidos para la Temporada 2027.
+          </div>
+
+          <!-- SECCIÓN: FORMA DE PAGO -->
+          <div class="seccion-pago">
+            <h3>Forma de Pago</h3>
+
+            <label class="radio-option">
+              <input type="radio" name="formaPago" value="mensual" checked onchange="calcularPago()">
+              <span><strong>Pago Mensual</strong> (Sin descuento - <span id="textoTarifaMensual">$0</span> / mes)</span>
+            </label>
+
+            <label class="radio-option">
+              <input type="radio" name="formaPago" value="anual" onchange="calcularPago()">
+              <span><strong>Pago Año Completo</strong> (15% de descuento en mensualidades)</span>
+            </label>
+
+            <div id="detallePago" class="detalle-pago-box"></div>
+          </div>
+
+          <!-- AVISO LICENCIA ARUSA -->
+          <div class="aviso-arusa">
+            <strong>Importante:</strong> La licencia ARUSA se debe cancelar por separado a las mensualidades. Fecha de pago antes del inicio del Torneo.
+            <p>Valor licencias por confirmar (Pendiente por ARUSA, fecha aproximada de publicación marzo 2027):</p>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-simple">
+              <input type="checkbox" id="aceptoReglamento">
+              <span>He leído y acepto los términos del Reglamento Interno.</span>
+            </label>
+          </div>
+
+          <button type="button" onclick="irAlPaso2()">Continuar con la Inscripción</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: FORMULARIO DE DATOS -->
+      <form id="formInscripcion" class="hidden" novalidate>
+        <h3>2. Datos Personales del Jugador / Socio</h3>
+
+        <div class="form-group">
+          <label for="nombre">Nombre Completo del Jugador/Socio:</label>
+          <input type="text" id="nombre" name="nombre" autocomplete="name" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="rut">RUT del Jugador/Socio:</label>
+            <input type="text" id="rut" name="rut" placeholder="12.345.678-K" required>
+            <span id="rutError" class="error-field"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+            <input type="date" id="fechaNacimiento" name="fechaNacimiento" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Correo Electrónico:</label>
+          <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required>
+        </div>
+
+        <!-- CAMPO APORTE PADRINO VOLUNTARIO + PLAZO -->
+        <div class="form-group padrino-box">
+          <label for="montoVoluntario">
+            Deseo apoyar de forma voluntaria como padrino a jugador menor de 17 años (anónimo), por el valor mensual de:
+          </label>
+          <select id="montoVoluntario" name="montoVoluntario" onchange="calcularPago()">
+            <option value="No Apoya">No deseo apoyar por el momento</option>
+            <option value="$2.000">$2.000</option>
+            <option value="$5.000">$5.000</option>
+            <option value="$10.000">$10.000</option>
+          </select>
+
+          <div id="bloquePlazoApadrinamiento" class="hidden" style="margin-top: 14px;">
+            <label for="plazoApadrinamiento">Plazo del aporte de apadrinamiento:</label>
+            <select id="plazoApadrinamiento" name="plazoApadrinamiento" onchange="calcularPago()">
+              <option value="1 mes">1 mes</option>
+              <option value="3 meses">3 meses</option>
+              <option value="6 meses">6 meses</option>
+              <option value="Año completo">Año completo</option>
+            </select>
+          </div>
+
+          <div id="resumenApadrinamiento" class="resumen-apadrinamiento-box"></div>
+        </div>
+
+        <h3>Información Médica</h3>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="salud">Sistema de Salud (Isapre/Fonasa):</label>
+            <input type="text" id="salud" name="salud" required>
+          </div>
+
+          <div class="form-group">
+            <label for="seguro">Seguro Médico / Deporte (Nombre o "No posee"):</label>
+            <input type="text" id="seguro" name="seguro" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="enfermedad">Enfermedades Preexistentes:</label>
+            <input type="text" id="enfermedad" name="enfermedad" placeholder="O indicar 'Ninguna'">
+          </div>
+
+          <div class="form-group">
+            <label for="alergia">Alergias:</label>
+            <input type="text" id="alergia" name="alergia" placeholder="O indicar 'Ninguna'">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="medicamentos">Medicamentos de uso diario:</label>
+            <input type="text" id="medicamentos" name="medicamentos" placeholder="O indicar 'Ninguno'">
+          </div>
+
+          <div class="form-group">
+            <label for="lesion">Lesiones recientes o de cuidado:</label>
+            <input type="text" id="lesion" name="lesion" placeholder="O indicar 'Ninguna'">
+          </div>
+        </div>
+
+        <!-- DATOS APODERADO / TUTOR LEGAL -->
+        <div id="seccionApoderado" class="seccion-apoderado">
+          <h3>Datos del Apoderado (Emergencia) / Tutor Legal (Requerido para menores de 18 años)</h3>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="nombreApoderado">Nombre completo del Apoderado / Tutor Legal:</label>
+              <input type="text" id="nombreApoderado" name="nombreApoderado" placeholder="Nombre del apoderado o contacto emergencia">
+            </div>
+
+            <div class="form-group">
+              <label for="telefonoEmergencia">Teléfono de Contacto (Emergencia):</label>
+              <input type="tel" id="telefonoEmergencia" name="telefonoEmergencia" placeholder="+56 9 1234 5678" inputmode="tel" autocomplete="tel" required>
+              <span id="telefonoEmergenciaError" class="error-field"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN CONSENTIMIENTO DE DATOS PERSONALES -->
+        <hr class="divider-green">
+
+        <h3>Consentimiento y Protección de Datos Personales</h3>
+
+        <div class="legal-box">
+          <strong>Old Green Rugby Club</strong><br>
+          En cumplimiento de la Ley N° 19.628 sobre Protección de la Vida Privada y sus modificaciones bajo la Ley N° 21.719, le informamos que los datos solicitados en este formulario son necesarios para gestionar su incorporación, participación y permanencia en las actividades deportivas, sociales y competitivas de nuestra institución.<br><br>
+          <strong>Responsable del Tratamiento:</strong> Old Green Rugby Club.<br>
+          <strong>Finalidades Principales:</strong> Gestión de registros de socios y jugadores, control de asistencia, administración de cuotas sociales, coordinación de entrenamientos o partidos oficiales, e inscripción ante ligas, federaciones y coberturas de seguros médicos.
+        </div>
+
+        <h4>Declaración de Consentimiento Expreso</h4>
+        <p style="font-size: 0.88rem; color: #4b5563; margin-top: 0;">Por favor, marque activamente las casillas para otorgar su autorización:</p>
+
+        <!-- 1. GESTIÓN DEPORTIVA (OBLIGATORIA) -->
+        <div class="form-group">
+          <label class="checkbox-card">
+            <input type="checkbox" id="consentimientoDeportivo" required>
+            <span>
+              <strong>[OBLIGATORIO] Gestión Deportiva, Competitiva y de Salud:</strong><br>
+              Autorizo expresamente a Old Green Rugby Club a tratar mis datos personales básicos (nombre, RUT, datos de contacto) y mis datos de salud (antecedentes médicos, alergias, registro de lesiones y estado físico) con el fin exclusivo de resguardar mi integridad física en el ámbito deportivo, gestionar asistencia médica de urgencia, tramitar seguros contra accidentes y procesar mis fichajes reglamentarios ante las ligas y federaciones competentes.
+            </span>
+          </label>
+        </div>
+
+        <!-- 2. DIFUSIÓN E IMAGEN (OPCIONAL) -->
+        <div class="form-group">
+          <label class="checkbox-card">
+            <input type="checkbox" id="consentimientoImagen" name="consentimientoImagen">
+            <span>
+              <strong>[OPCIONAL] Difusión Institucional, Imagen y Redes Sociales:</strong><br>
+              Autorizo al club a fijar, reproducir, editar y publicar mi imagen (fotografías, videos o transmisiones en streaming) capturada legítimamente durante partidos, entrenamientos y eventos sociales del club, con fines estrictamente informativos, institucionales o de difusión en las redes sociales y el sitio web oficial de Old Green Rugby Club.
+            </span>
+          </label>
+        </div>
+
+        <!-- 3. COMUNICACIONES COMERCIALES (OPCIONAL) -->
+        <div class="form-group">
+          <label class="checkbox-card">
+            <input type="checkbox" id="consentimientoComercial" name="consentimientoComercial">
+            <span>
+              <strong>[OPCIONAL] Comunicaciones Comerciales, Beneficios y Auspicios:</strong><br>
+              Autorizo el envío de comunicaciones informativas, beneficios de membresía, convenios o promociones exclusivas provenientes directamente de los patrocinadores, auspiciadores o colaboradores oficiales del club a mis canales de contacto registrados.
+            </span>
+          </label>
+        </div>
+
+        <!-- DERECHOS ARCO+ Y AVISO MENORES CON FIRMA DEL ADULTO -->
+        <div class="legal-box-arco">
+          <strong>Derechos del Titular (Derechos ARCO+):</strong><br>
+          Usted puede ejercer en cualquier momento sus derechos de acceso, rectificación, supresión (cancelación), oposición o portabilidad de sus datos. Para revocar cualquiera de los consentimientos opcionales o solicitar la actualización o eliminación de sus registros, puede enviar una solicitud por escrito adjuntando una copia de su cédula de identidad al correo electrónico oficial: <a href="mailto:contacto@oldgreenrugbyclub.cl">contacto@oldgreenrugbyclub.cl</a>.<br><br>
+
+          <em>(Si el jugador es menor de 18 años, este documento debe ser completado y enviado obligatoriamente bajo la supervisión de su padre, madre o tutor legal).</em>
+
+          <!-- FIRMA DEL ADULTO RESPONSABLE -->
+          <div class="firma-adulto-box">
+            <strong class="firma-adulto-title">
+              Firma y Datos del Adulto Responsable / Apoderado:
+            </strong>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="nombreFirmaAdulto">
+                  Nombre Completo del Adulto Responsable / Tutor Legal:
+                </label>
+                <input type="text" id="nombreFirmaAdulto" name="nombreFirmaAdulto" placeholder="Nombre y Apellido del adulto que completa">
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="rutFirmaAdulto">
+                  RUT del Adulto Responsable / Tutor Legal:
+                </label>
+                <input type="text" id="rutFirmaAdulto" name="rutFirmaAdulto" placeholder="12.345.678-K">
+                <span id="rutFirmaAdultoError" class="error-field"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DECLARACIÓN FIDEDIGNA (OBLIGATORIA) -->
+        <div class="form-group" style="margin-top: 16px;">
+          <label class="checkbox-simple">
+            <input type="checkbox" id="autorizacion" name="autorizacion" required>
+            <span>Declaro que toda la información entregada en este formulario es fidedigna y actualizada.</span>
+          </label>
+        </div>
+
+        <button type="submit" id="btnGuardar">Enviar Inscripción</button>
+      </form>
+
+      <div id="mensajeStatus"></div>
+
+      <!-- PANTALLA DE AGRADECIMIENTO + DESCARGA DE RESPALDO -->
+      <div id="pantallaAgradecimiento" class="hidden agradecimiento-card">
+        <img src="https://drive.google.com/thumbnail?id=1cQjYS4OSTarhZt0VKmGoNd_dqKrU69rP=w100" alt="Logo Old Green Rugby Club">
+        <h2>¡Muchas gracias por inscribirte!</h2>
+        <p>Tu registro en <strong>Old Green Rugby Club</strong> ha sido procesado exitosamente.</p>
+        <button type="button" id="btnDescargarResumenFinal" class="btn-respaldo" onclick="descargarResumenFinal()">
+          📥 Descargar Resumen y Acuerdos (.TXT)
+        </button>
+      </div>
+
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
