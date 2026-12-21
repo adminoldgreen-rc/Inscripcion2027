@@ -1,0 +1,489 @@
+/* === BASE: MOBILE-FIRST (0px - 767px) === */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: #f4f6f9;
+  color: #1f2937;
+  margin: 0;
+  padding: 12px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: 740px;
+  background: #ffffff;
+  margin: 0 auto;
+  padding: 20px 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+h2, h3 {
+  color: #1b4332;
+  margin-top: 0;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1.12rem;
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+h4 {
+  color: #1b4332;
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+}
+
+/* Grilla adaptable: 1 columna en móvil */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #374151;
+  font-size: 0.94rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  min-height: 44px; /* Estándar táctil accesible */
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px; /* Evita auto-zoom en Safari iOS */
+  background-color: #ffffff;
+  color: #111827;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #2d6a4f;
+  box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.16);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  accent-color: #1b4332;
+  cursor: pointer;
+}
+
+/* Encabezado */
+.header-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+.header-logo {
+  width: 72px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.header-text h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.header-text p {
+  margin: 3px 0 0 0;
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.header-text .version-tag {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* Cajas informativas */
+.price-box {
+  background-color: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  padding: 16px;
+  border-radius: 8px;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #1b4332;
+  display: none;
+}
+
+.price-box h3 {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+}
+
+.reglamento-box {
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  padding: 14px;
+  border-radius: 8px;
+  max-height: 170px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.seccion-pago {
+  margin: 20px 0 16px 0;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: #f9fafb;
+}
+
+.seccion-pago h3 {
+  color: #1f2937;
+  font-size: 1rem;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 12px;
+}
+
+.radio-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: normal;
+  font-size: 0.93rem;
+}
+
+.radio-option input[type="radio"] {
+  margin-top: 2px;
+}
+
+.detalle-pago-box {
+  padding: 12px 14px;
+  background-color: #e8f5e9;
+  border-left: 4px solid #2e7d32;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #1b5e20;
+  line-height: 1.55;
+}
+
+.aviso-arusa {
+  margin-bottom: 18px;
+  padding: 14px;
+  background-color: #fff8e1;
+  border-left: 4px solid #f59e0b;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #78350f;
+}
+
+.aviso-arusa p {
+  margin: 8px 0 6px 0;
+}
+
+.aviso-arusa ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.padrino-box {
+  border: 1px solid #2d6a4f;
+  background-color: #f4fbf7;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+.padrino-box label {
+  color: #1b4332;
+}
+
+.resumen-apadrinamiento-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #14532d;
+}
+
+.seccion-apoderado {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 18px;
+  margin-top: 22px;
+}
+
+.seccion-apoderado h3 {
+  font-size: 1.05rem;
+  color: #2d6a4f;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.legal-box {
+  background-color: #f8f9fa;
+  border: 1px solid #c3e6cb;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: #212529;
+}
+
+.legal-box-arco {
+  margin-top: 20px;
+  font-size: 0.84rem;
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  padding: 15px;
+  border-radius: 8px;
+  line-height: 1.55;
+}
+
+.legal-box-arco a {
+  color: #1b4332;
+  word-break: break-word;
+}
+
+.firma-adulto-box {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.firma-adulto-title {
+  font-size: 0.93rem;
+  color: #1b4332;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.checkbox-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #fafafa;
+  font-size: 0.88rem;
+  font-weight: normal;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.checkbox-card input[type="checkbox"] {
+  margin-top: 2px;
+}
+
+.checkbox-simple {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 4px;
+  font-size: 0.93rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.checkbox-simple input[type="checkbox"] {
+  margin-top: 2px;
+}
+
+/* Botones */
+.btn-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  background-color: #0284c7;
+  color: #ffffff;
+  padding: 10px 16px;
+  text-decoration: none;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.2s;
+}
+
+.btn-download:hover {
+  background-color: #0369a1;
+}
+
+button {
+  background-color: #2d6a4f;
+  color: #ffffff;
+  border: none;
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 100%;
+  font-weight: 700;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+button:hover {
+  background-color: #1b4332;
+}
+
+button:active {
+  transform: scale(0.99);
+}
+
+button:disabled {
+  background-color: #a5d6a7;
+  cursor: not-allowed;
+}
+
+.btn-respaldo {
+  background-color: #0284c7;
+  margin-top: 14px;
+  max-width: 380px;
+}
+
+.btn-respaldo:hover {
+  background-color: #0369a1;
+}
+
+.divider-green {
+  margin: 24px 0;
+  border: 0;
+  border-top: 2px solid #2d6a4f;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#mensajeStatus {
+  margin-top: 16px;
+  font-weight: bold;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.error-field {
+  color: #dc2626;
+  font-size: 0.84rem;
+  margin-top: 5px;
+  display: block;
+  font-weight: 600;
+}
+
+.agradecimiento-card {
+  text-align: center;
+  padding: 32px 16px;
+}
+
+.agradecimiento-card img {
+  width: 90px;
+  height: auto;
+  margin-bottom: 16px;
+}
+
+.agradecimiento-card h2 {
+  color: #2d6a4f;
+  font-size: 1.6rem;
+  margin-bottom: 10px;
+}
+
+.agradecimiento-card p {
+  color: #374151;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+/* === TABLET Y ESCRITORIO (768px en adelante) === */
+@media (min-width: 768px) {
+  body {
+    padding: 28px 20px;
+  }
+
+  .container {
+    padding: 32px;
+  }
+
+  .header-container {
+    flex-direction: row;
+    text-align: left;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  .header-logo {
+    width: 84px;
+  }
+
+  .header-text {
+    text-align: left;
+  }
+
+  .header-text h2 {
+    font-size: 1.65rem;
+  }
+
+  /* Dos columnas para pares de campos relacionados */
+  .form-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 18px;
+  }
+
+  .btn-download {
+    display: inline-flex;
+    width: auto;
+  }
+
+  .agradecimiento-card h2 {
+    font-size: 1.85rem;
+  }
+}
