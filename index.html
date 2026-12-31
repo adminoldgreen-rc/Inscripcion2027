@@ -56,11 +56,20 @@
 
         <!-- SECCIÓN: FORMA DE PAGO -->
         <div class="seccion-pago">
+        <!-- SECCIÓN: FORMA DE PAGO -->
+        <div class="seccion-pago">
           <h3>Forma de Pago</h3>
           <label class="radio-option">
             <input type="radio" name="formaPago" value="mensual" checked onchange="calcularPago()">
             <span><strong>Pago Mensual</strong> (Sin descuento - <span id="textoTarifaMensual">$0</span> / mes)</span>
           </label>
+
+          <div id="bloqueBecaMensual">
+            <button type="button" id="btnDescargarBecaPdf" onclick="descargarFormularioBecaPdf()">
+              📄 Descargar Formulario de Postulación a Beca (PDF)
+            </button>
+          </div>
+
           <label class="radio-option">
             <input type="radio" name="formaPago" value="anual" onchange="calcularPago()">
             <span><strong>Pago Año Completo</strong> (15% de descuento en mensualidades)</span>
