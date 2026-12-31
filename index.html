@@ -15,13 +15,13 @@
         <div class="header-text">
           <h2>Ficha de Inscripción 2027</h2>
           <p>Old Green Rugby Club</p>
-          <p class="version-tag">Versión 1.11</p>
+          <p class="version-tag">Versión 1.0</p>
         </div>
       </div>
 
-      <!-- PASO 1: SELECCIÓN DE CATEGORÍA -->
+      <!-- PASO 1: SELECCIÓN DE CATEGORÍA Y REGLAMENTO -->
       <div id="paso1">
-        <h3>1. Selección de Categoría</h3>
+        <h3>1. Selección de Categoría y Reglamento</h3>
 
         <div class="form-group">
           <label for="categoria">Seleccione su Categoría:</label>
@@ -37,17 +37,29 @@
           </select>
         </div>
 
-        <div id="detalleCategoria" class="hidden">
         <div id="precioBox" class="price-box">
           <h3>Aranceles 2027</h3>
           <div>
             Valor Mensualidad: <span id="valorMensualidad">$0</span>
           </div>
         </div>
-        
-        <hr style="border: 0; border-top: 1px solid #d0d7de; margin: 20px 0;">
 
-        <div class="bloque-avisos-2027" style="margin-top: 24px;">
+        <div id="seccionReglamento" class="hidden" style="margin-top: 22px;">
+          <h3>Reglamento Interno</h3>
+          <p style="font-size: 0.94rem; margin-top: 0;">Puedes descargar el reglamento en PDF para su revisión detallada:</p>
+
+          <a href="https://drive.google.com/file/d/1DRa37dOA5wRlzehZ_gET5nvoRQkmttg4/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn-download" id="btnDescargarReglamento">
+            📄 Descargar Reglamento Interno (PDF)
+          </a>
+
+          <div class="reglamento-box">
+            <strong>Resumen del Reglamento:</strong><br>
+            1. El pago de la cuota mensual debe realizarse dentro de los primeros 5 días de cada mes.<br>
+            2. Respetar el código de conducta y fair play del club.<br>
+            3. Valores Temporada 2027.<br>
+            4. Importante: Se sugiere contar con seguro de accidente complementario al día.
+          </div>
+
           <div class="reglamento-box">
             <strong>Requisitos Aptos Médicos 2027: (todo licenciado/a desde los 14 años en adelante) :</strong><br>
             • Hombres hasta 34 años: Consulta + perfil lipídico + glicemia + ECG de reposo.<br>
@@ -55,23 +67,26 @@
             • Mujeres hasta 39 años: Consulta + perfil lipídico + glicemia + hemograma + ferritina + ECG de reposo.<br>
             • Mujeres desde 40 años: Consulta + perfil lipídico + glicemia + hemograma + ferritina + test de esfuerzo.<br>
           </div>
-          <div class="reglamento-box nota-box">
+
+          <div class="reglamento-box">
             <strong>Nota :</strong><br>
             Entendiendo que la temporada 2027 comienza el 13 de Marzo, la Fecha límite de licenciamiento con su apto médico será el 7 de marzo de 2027 para su revisión. Todos los Aptos Médicos realizados durante Diciembre de 2026 serán válidos para la Temporada 2027.
           </div>
-        </div>
 
           <!-- SECCIÓN: FORMA DE PAGO -->
           <div class="seccion-pago">
             <h3>Forma de Pago</h3>
+
             <label class="radio-option">
               <input type="radio" name="formaPago" value="mensual" checked onchange="calcularPago()">
               <span><strong>Pago Mensual</strong> (Sin descuento - <span id="textoTarifaMensual">$0</span> / mes)</span>
             </label>
+
             <label class="radio-option">
               <input type="radio" name="formaPago" value="anual" onchange="calcularPago()">
               <span><strong>Pago Año Completo</strong> (15% de descuento en mensualidades)</span>
             </label>
+
             <div id="detallePago" class="detalle-pago-box"></div>
           </div>
 
@@ -79,6 +94,13 @@
           <div class="aviso-arusa">
             <strong>Importante:</strong> La licencia ARUSA se debe cancelar por separado a las mensualidades. Fecha de pago antes del inicio del Torneo.
             <p>Valor licencias por confirmar (Pendiente por ARUSA, fecha aproximada de publicación marzo 2027):</p>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-simple">
+              <input type="checkbox" id="aceptoReglamento">
+              <span>He leído y acepto los términos del Reglamento Interno.</span>
+            </label>
           </div>
 
           <button type="button" onclick="irAlPaso2()">Continuar con la Inscripción</button>
