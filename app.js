@@ -379,7 +379,7 @@ function descargarFormularioBecaPdf() {
     alert('La descarga del formulario de beca solo está disponible en Pago Mensual.');
     return;
   }
-const nombreArchivo = 'FormularioPostulacionBeca–Temporada2027.pdf';
+const nombreArchivo = 'FormularioPostulacionBeca2027.pdf';
   const link = document.createElement('a');
   link.href = './' + encodeURIComponent(nombreArchivo);
   link.download = nombreArchivo;
