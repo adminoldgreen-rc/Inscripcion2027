@@ -139,11 +139,11 @@ input[type="radio"] {
   padding: 16px;
   border-radius: 8px;
   margin-top: 12px;
-  margin-bottom: 24px;
   text-align: center;
   font-size: 1.1rem;
   font-weight: bold;
   color: #1b4332;
+  display: none;
 }
 
 .price-box h3 {
@@ -153,26 +153,16 @@ input[type="radio"] {
   font-size: 1.05rem;
 }
 
-.bloque-avisos-2027 {
-  margin-top: 24px;
-  margin-left: 16px;
-  margin-right: 0;
-}
-
-.bloque-avisos-2027 .reglamento-box {
+.reglamento-box {
   background-color: #f8f9fa;
   border: 1px solid #dee2e6;
   padding: 14px;
   border-radius: 8px;
   max-height: 170px;
   overflow-y: auto;
-  margin: 12px 0 16px 0;
+  margin-bottom: 16px;
   font-size: 0.88rem;
   line-height: 1.55;
-}
-
-.bloque-avisos-2027 .nota-box {
-  margin-bottom: 0;
 }
 
 .seccion-pago {

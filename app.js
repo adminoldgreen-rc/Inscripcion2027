@@ -25,6 +25,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', {
 });
 
 let TARIFAS = Object.assign({}, TARIFAS_RESPALDO);
+let leyoReglamento = false;
 let rutUnicoValido = true;
 let textoResumenFinal = "";
 
@@ -57,6 +58,13 @@ window.addEventListener('DOMContentLoaded', async function() {
     elPlazo.addEventListener('change', calcularPago);
   }
 
+  const btnDescargar = document.getElementById('btnDescargarReglamento');
+  if (btnDescargar) {
+    btnDescargar.addEventListener('click', function() {
+      leyoReglamento = true;
+    });
+  }
+
   // Cargar tarifas desde Google Sheets si API_URL está configurada
   if (API_URL && !API_URL.includes("PEGA_AQUI")) {
     try {
@@ -64,8 +72,7 @@ window.addEventListener('DOMContentLoaded', async function() {
       const data = res && res.data ? res.data : res;
       if (data && typeof data === 'object' && Object.keys(data).length > 0 && !data.error) {
         TARIFAS = data;
-        const catEl = document.getElementById('categoria');
-        if (catEl && catEl.value) {
+        if (document.getElementById('categoria').value) {
           mostrarValorTarifa();
         } else {
           calcularPago();
@@ -80,8 +87,9 @@ window.addEventListener('DOMContentLoaded', async function() {
 function formatearRutInput(e) {
   let value = e.target.value.replace(/[^0-9kK]/g, '');
   if (value.length > 1) {
-    const cuerpo = value.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    const dv = value.slice(-1).toUpperCase();
+    let cuerpo = value.slice(0, -1);
+    let dv = value.slice(-1).toUpperCase();
+    cuerpo = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     e.target.value = `${cuerpo}-${dv}`;
   } else {
     e.target.value = value.toUpperCase();
@@ -140,8 +148,7 @@ document.getElementById('rutFirmaAdulto').addEventListener('blur', function(e) {
 });
 
 function obtenerMensualidadNumerica() {
-  const catEl = document.getElementById('categoria');
-  const cat = catEl ? catEl.value : '';
+  const cat = document.getElementById('categoria').value;
   const fuente = (TARIFAS && TARIFAS[cat]) || TARIFAS_RESPALDO[cat];
   if (fuente && fuente.mensualidad) {
     const limpio = String(fuente.mensualidad).replace(/[^0-9]/g, '');
@@ -192,7 +199,7 @@ function obtenerFechaInscripcionReferencia() {
 
 function obtenerPeriodoAnualidad2027(fechaBase = new Date()) {
   const anio = fechaBase.getFullYear();
-  const mesIdx = fechaBase.getMonth();
+  const mesIdx = fechaBase.getMonth(); // 0 = Enero, 11 = Diciembre
 
   if (anio < ANIO_INICIO_TEMPORADA) {
     return {
@@ -344,29 +351,28 @@ function calcularPago() {
 }
 
 function mostrarValorTarifa() {
-  const select = document.getElementById("categoria");
-  const detalle = document.getElementById("detalleCategoria");
-  const precioBox = document.getElementById("precioBox");
-  const valorMensualidad = document.getElementById("valorMensualidad");
-  const categoria = select ? select.value : "";
+  const cat = document.getElementById('categoria').value;
+  const precioBox = document.getElementById('precioBox');
+  const valorSpan = document.getElementById('valorMensualidad');
+  const seccionReglamento = document.getElementById('seccionReglamento');
 
-  if (!categoria) {
-    if (detalle) detalle.classList.add("hidden");
-    if (valorMensualidad) valorMensualidad.textContent = "$0";
+  if (!cat) {
+    precioBox.style.display = 'none';
+    seccionReglamento.classList.add('hidden');
     return;
   }
 
-  const tarifaObj = (TARIFAS && TARIFAS[categoria]) || TARIFAS_RESPALDO[categoria] || { mensualidad: "$26.000" };
-  if (valorMensualidad) valorMensualidad.textContent = tarifaObj.mensualidad;
-  if (precioBox) precioBox.style.display = 'block';
-  if (detalle) detalle.classList.remove("hidden");
+  const tarifaObj = (TARIFAS && TARIFAS[cat]) || TARIFAS_RESPALDO[cat] || { mensualidad: "$26.000" };
+  valorSpan.textContent = tarifaObj.mensualidad;
+  precioBox.style.display = 'block';
+  seccionReglamento.classList.remove('hidden');
   calcularPago();
 }
 
 function irAlPaso2() {
-  const categoria = document.getElementById('categoria')?.value;
-  if (!categoria) {
-    alert('Por favor, seleccione una categoría antes de continuar.');
+  const acepto = document.getElementById('aceptoReglamento').checked;
+  if (!acepto) {
+    alert('Debes aceptar las condiciones del reglamento interno para continuar.');
     return;
   }
 
@@ -378,12 +384,12 @@ function irAlPaso2() {
 
 function validarRutChileno(rut) {
   if (!rut) return false;
-  const valor = rut.replace(/\./g, '').replace(/-/g, '').trim().toUpperCase();
+  let valor = rut.replace(/\./g, '').replace(/-/g, '').trim().toUpperCase();
 
   if (valor.length < 8) return false;
 
-  const cuerpo = valor.slice(0, -1);
-  const dv = valor.slice(-1);
+  let cuerpo = valor.slice(0, -1);
+  let dv = valor.slice(-1);
 
   if (!/^[0-9]+$/.test(cuerpo)) return false;
 
@@ -391,7 +397,7 @@ function validarRutChileno(rut) {
   let multiplo = 2;
 
   for (let i = cuerpo.length - 1; i >= 0; i--) {
-    suma += parseInt(cuerpo.charAt(i), 10) * multiplo;
+    suma += parseInt(cuerpo.charAt(i)) * multiplo;
     multiplo = multiplo < 7 ? multiplo + 1 : 2;
   }
 
@@ -449,6 +455,8 @@ function construirResumenParaDescarga(datos, calc, respuestaServidor) {
     "RUT adulto responsable: " + (datos.rutFirmaAdulto || "-"),
     "",
     "--- 6. ACUERDOS Y CONSENTIMIENTOS REGISTRADOS ---",
+    "- Reglamento Interno aceptado: " + (datos.aceptoReglamentoCheckbox ? "SÍ" : "NO"),
+    "- Reglamento Interno descargado: " + (datos.leyoReglamento ? "SÍ" : "NO"),
     "- Gestión Deportiva y Salud: " + datos.consentimientoDeportivo,
     "- Difusión Institucional e Imagen: " + datos.consentimientoImagen,
     "- Comunicaciones Comerciales y Auspicios: " + datos.consentimientoComercial,
@@ -492,6 +500,7 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
   mensaje.classList.remove('hidden');
   mensaje.textContent = '';
 
+  // 1. Validar RUT Jugador (Obligatorio)
   if (!validarRutChileno(rutInput)) {
     rutError.textContent = 'El RUT del jugador no es válido. Verifica el formato y dígito verificador.';
     document.getElementById('rut').focus();
@@ -504,6 +513,7 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
     return;
   }
 
+  // 2. Validar RUT Adulto Responsable si se ingresa
   if (rutFirmaAdultoInput && !validarRutChileno(rutFirmaAdultoInput)) {
     rutFirmaAdultoError.textContent = 'El RUT del adulto responsable no es válido. Verifica el formato y dígito verificador.';
     document.getElementById('rutFirmaAdulto').focus();
@@ -515,6 +525,8 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
   mensaje.style.color = '#333';
   mensaje.textContent = 'Enviando información...';
 
+  const aceptoReglamentoCheckbox = Boolean(document.getElementById('aceptoReglamento')?.checked);
+  const aceptoReglamentoGuardado = Boolean(leyoReglamento);
   const catSeleccionada = document.getElementById('categoria').value;
   const calc = calcularResumenFinanciero();
   const opcionApad = document.getElementById('montoVoluntario').value;
@@ -533,6 +545,9 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
     periodoContable: calc.periodoContable,
     mesesACobrar: calc.mesesACobrar,
     fechaInscripcionRef: calc.fechaInscripcionRef,
+    leyoReglamento: Boolean(leyoReglamento),
+    aceptoReglamentoCheckbox: aceptoReglamentoCheckbox,
+    aceptoReglamentoGuardado: aceptoReglamentoGuardado,
     nombre: document.getElementById('nombre').value.trim(),
     rut: rutInput,
     fechaNacimiento: document.getElementById('fechaNacimiento').value,
