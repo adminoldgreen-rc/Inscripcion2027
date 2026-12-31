@@ -297,6 +297,7 @@ function actualizarEstadoBeca() {
   const esMensual = !radioPago || radioPago.value === 'mensual';
 
   const bloqueBeca = document.getElementById('bloqueBecaMensual');
+  const labelBeca = bloqueBeca ? bloqueBeca.querySelector('.checkbox-simple') : null;
   const chkBeca = document.getElementById('chkSolicitarBeca');
   const contDescarga = document.getElementById('contenedorDescargaBeca');
   const btnDescarga = document.getElementById('btnDescargarBecaPdf');
@@ -306,14 +307,21 @@ function actualizarEstadoBeca() {
   if (!esMensual) {
     chkBeca.checked = false;
     chkBeca.disabled = true;
-    if (bloqueBeca) bloqueBeca.classList.add('hidden');
+    if (bloqueBeca) {
+      bloqueBeca.classList.remove('hidden');
+      bloqueBeca.classList.add('beca-deshabilitada');
+    }
+    if (labelBeca) labelBeca.setAttribute('aria-disabled', 'true');
     contDescarga.classList.add('hidden');
     btnDescarga.disabled = true;
     return;
   }
 
   chkBeca.disabled = false;
-  if (bloqueBeca) bloqueBeca.classList.remove('hidden');
+  if (bloqueBeca) {
+    bloqueBeca.classList.remove('hidden', 'beca-deshabilitada');
+  }
+  if (labelBeca) labelBeca.removeAttribute('aria-disabled');
 
   if (chkBeca.checked) {
     contDescarga.classList.remove('hidden');
@@ -516,4 +524,198 @@ function construirResumenParaDescarga(datos, calc, respuestaServidor) {
     "==========================================================",
     "RESPALDO DE INSCRIPCIÓN - OLD GREEN RUGBY CLUB (2027)",
     "==========================================================",
-    "Fecha de emisión: " + new Date().toLocaleString("es-CL
+    "Fecha de emisión: " + new Date().toLocaleString("es-CL"),
+    "Fecha de inscripción referencia: " + calc.fechaInscripcionRef,
+    respuestaServidor && respuestaServidor.id ? "N° de Registro: " + respuestaServidor.id : null,
+    "",
+    "--- 1. CATEGORÍA Y MODALIDAD DE PAGO ---",
+    "Categoría: " + (datos.categoria || "-"),
+    "Período contable: " + calc.periodoContable,
+    "Mensualidad base: " + formatoCLP.format(calc.mensualidadBase),
+    "Modalidad de pago: " + (calc.esAnioCompleto ? "Pago Año Completo (15% descuento)" : "Pago Mensual"),
+    "Solicita formulario de beca: " + (datos.solicitaBeca || "NO"),
+    calc.esAnioCompleto
+      ? "Total Año Completo (" + calc.mesesACobrar + " meses, con descuento): " + formatoCLP.format(calc.totalAnualConDescuento)
+      : "Total anualidad (" + calc.mesesACobrar + " meses, sin descuento): " + formatoCLP.format(calc.totalAnualSinDescuento),
+    "",
+    "--- 2. APADRINAMIENTO ---",
+    "Opción apadrinamiento: " + (calc.tieneApadrinamiento ? datos.montoVoluntario : "No Apoya"),
+    calc.tieneApadrinamiento ? "Plazo del aporte: " + calc.plazoApad + " (" + calc.mesesApad + " meses)" : null,
+    calc.tieneApadrinamiento ? "Total aporte apadrinamiento: " + formatoCLP.format(totalApad) : null,
+    "",
+    "--- 3. DATOS DEL JUGADOR / SOCIO ---",
+    "Nombre completo: " + (datos.nombre || "-"),
+    "RUT: " + (datos.rut || "-"),
+    "Fecha de nacimiento: " + (datos.fechaNacimiento || "-"),
+    "Correo electrónico: " + (datos.email || "-"),
+    "",
+    "--- 4. INFORMACIÓN MÉDICA ---",
+    "Sistema de salud: " + (datos.salud || "-"),
+    "Seguro médico / deporte: " + (datos.seguro || "-"),
+    "Enfermedades preexistentes: " + (datos.enfermedad || "Ninguna"),
+    "Alergias: " + (datos.alergia || "Ninguna"),
+    "Medicamentos diarios: " + (datos.medicamentos || "Ninguno"),
+    "Lesiones recientes/cuidado: " + (datos.lesion || "Ninguna"),
+    "",
+    "--- 5. APODERADO / ADULTO RESPONSABLE ---",
+    "Nombre apoderado / emergencia: " + (datos.nombreApoderado || "-"),
+    "Teléfono de emergencia: " + (datos.telefonoEmergencia || "-"),
+    "Adulto responsable / firma: " + (datos.nombreFirmaAdulto || "-"),
+    "RUT adulto responsable: " + (datos.rutFirmaAdulto || "-"),
+    "",
+    "--- 6. ACUERDOS Y CONSENTIMIENTOS REGISTRADOS ---",
+    "- Gestión Deportiva y Salud: " + datos.consentimientoDeportivo,
+    "- Difusión Institucional e Imagen: " + datos.consentimientoImagen,
+    "- Comunicaciones Comerciales y Auspicios: " + datos.consentimientoComercial,
+    "- Declaración de información fidedigna: " + datos.autorizacion,
+    "=========================================================="
+  ];
+
+  return lineas.filter(function (item) { return item !== null; }).join("\n");
+}
+
+function descargarResumenFinal() {
+  if (!textoResumenFinal) {
+    alert("No hay un resumen generado para descargar.");
+    return;
+  }
+  const blob = new Blob([textoResumenFinal], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "respaldo-inscripcion-old-green-2027.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Envío del Formulario
+const formInscripcion = document.getElementById('formInscripcion');
+if (formInscripcion) {
+  formInscripcion.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const rutInput = (document.getElementById('rut')?.value || '').trim();
+    const rutFirmaAdultoInput = (document.getElementById('rutFirmaAdulto')?.value || '').trim();
+    const nombreFirmaAdultoInput = (document.getElementById('nombreFirmaAdulto')?.value || '').trim();
+
+    const mensaje = document.getElementById('mensajeStatus');
+    const rutError = document.getElementById('rutError');
+    const rutFirmaAdultoError = document.getElementById('rutFirmaAdultoError');
+
+    if (rutError) rutError.textContent = '';
+    if (rutFirmaAdultoError) rutFirmaAdultoError.textContent = '';
+    if (mensaje) {
+      mensaje.classList.remove('hidden');
+      mensaje.textContent = '';
+    }
+
+    // 1. Validar RUT Jugador (Obligatorio)
+    if (!validarRutChileno(rutInput)) {
+      if (rutError) rutError.textContent = 'El RUT del jugador no es válido. Verifica el formato y dígito verificador.';
+      document.getElementById('rut')?.focus();
+      return;
+    }
+
+    if (!rutUnicoValido) {
+      if (rutError) rutError.textContent = 'Este RUT ya se encuentra registrado en el club.';
+      document.getElementById('rut')?.focus();
+      return;
+    }
+
+    // 2. Validar RUT Adulto Responsable si se ingresa
+    if (rutFirmaAdultoInput && !validarRutChileno(rutFirmaAdultoInput)) {
+      if (rutFirmaAdultoError) rutFirmaAdultoError.textContent = 'El RUT del adulto responsable no es válido. Verifica el formato y dígito verificador.';
+      document.getElementById('rutFirmaAdulto')?.focus();
+      return;
+    }
+
+    const btn = document.getElementById('btnGuardar');
+    if (btn) btn.disabled = true;
+    if (mensaje) {
+      mensaje.style.color = '#333';
+      mensaje.textContent = 'Enviando información...';
+    }
+
+    const catSeleccionada = document.getElementById('categoria')?.value || '';
+    const calc = calcularResumenFinanciero();
+    const solicitaBeca = !calc.esAnioCompleto && Boolean(document.getElementById('chkSolicitarBeca')?.checked);
+    const opcionApad = document.getElementById('montoVoluntario')?.value || 'No Apoya';
+    const fuenteTarifa = (TARIFAS && TARIFAS[catSeleccionada]) || TARIFAS_RESPALDO[catSeleccionada];
+    const mensualidadNormal = fuenteTarifa ? fuenteTarifa.mensualidad : formatoCLP.format(calc.mensualidadBase);
+    const montoValorMensualidad = calc.esAnioCompleto
+      ? formatoCLP.format(calc.totalAnualConDescuento)
+      : mensualidadNormal;
+
+    const datos = {
+      categoria: catSeleccionada,
+      valorMensualidad: montoValorMensualidad,
+      totalAnualSinDescuento: calc.totalAnualSinDescuento,
+      formaPago: calc.opcionPago,
+      modalidadPago: calc.esAnioCompleto ? 'anio_completo' : 'mensual',
+      solicitaBeca: solicitaBeca ? "SÍ" : "NO",
+      periodoContable: calc.periodoContable,
+      mesesACobrar: calc.mesesACobrar,
+      fechaInscripcionRef: calc.fechaInscripcionRef,
+      nombre: (document.getElementById('nombre')?.value || '').trim(),
+      rut: rutInput,
+      fechaNacimiento: document.getElementById('fechaNacimiento')?.value || '',
+      email: (document.getElementById('email')?.value || '').trim(),
+      montoVoluntario: opcionApad,
+      apadrinamientoActivo: calc.tieneApadrinamiento,
+      opcionApadrinamiento: calc.tieneApadrinamiento ? opcionApad : '',
+      montoMensualApadrinamiento: calc.montoMensualApad,
+      plazoApadrinamiento: calc.tieneApadrinamiento ? calc.plazoApad : '',
+      totalApadrinamiento: calc.totalApadrinamiento,
+      nombreApoderado: (document.getElementById('nombreApoderado')?.value || '').trim(),
+      telefonoEmergencia: (document.getElementById('telefonoEmergencia')?.value || '').trim(),
+      rutApoderado: rutFirmaAdultoInput,
+      salud: (document.getElementById('salud')?.value || '').trim(),
+      seguro: (document.getElementById('seguro')?.value || '').trim(),
+      enfermedad: (document.getElementById('enfermedad')?.value || '').trim(),
+      alergia: (document.getElementById('alergia')?.value || '').trim(),
+      medicamentos: (document.getElementById('medicamentos')?.value || '').trim(),
+      lesion: (document.getElementById('lesion')?.value || '').trim(),
+      consentimientoDeportivo: document.getElementById('consentimientoDeportivo')?.checked ? "SÍ" : "NO",
+      consentimientoImagen: document.getElementById('consentimientoImagen')?.checked ? "SÍ" : "NO",
+      consentimientoComercial: document.getElementById('consentimientoComercial')?.checked ? "SÍ" : "NO",
+      nombreFirmaAdulto: nombreFirmaAdultoInput,
+      rutFirmaAdulto: rutFirmaAdultoInput,
+      autorizacion: document.getElementById('autorizacion')?.checked ? "SÍ" : "NO"
+    };
+
+    textoResumenFinal = construirResumenParaDescarga(datos, calc, null);
+
+    if (API_URL && !API_URL.includes("PEGA_AQUI")) {
+      try {
+        const res = await llamarAPI("registrarInscripcion", { datos });
+        if (res && res.ok === false) {
+          throw new Error(res.error || 'No se pudo completar el registro.');
+        }
+
+        const resultado = res && res.resultado ? res.resultado : res;
+        textoResumenFinal = construirResumenParaDescarga(datos, calc, resultado);
+
+        document.getElementById('encabezadoForm')?.classList.add('hidden');
+        formInscripcion.classList.add('hidden');
+        document.getElementById('mensajeStatus')?.classList.add('hidden');
+        document.getElementById('pantallaAgradecimiento')?.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        if (mensaje) {
+          mensaje.classList.remove('hidden');
+          mensaje.style.color = 'red';
+          mensaje.textContent = 'Error: ' + (err && err.message ? err.message : 'No se pudo completar el registro.');
+        }
+        if (btn) btn.disabled = false;
+      }
+    } else {
+      document.getElementById('encabezadoForm')?.classList.add('hidden');
+      formInscripcion.classList.add('hidden');
+      document.getElementById('mensajeStatus')?.classList.add('hidden');
+      document.getElementById('pantallaAgradecimiento')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+}
