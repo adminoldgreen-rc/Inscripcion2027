@@ -64,7 +64,8 @@ window.addEventListener('DOMContentLoaded', async function() {
       const data = res && res.data ? res.data : res;
       if (data && typeof data === 'object' && Object.keys(data).length > 0 && !data.error) {
         TARIFAS = data;
-        if (document.getElementById('categoria').value) {
+        const catEl = document.getElementById('categoria');
+        if (catEl && catEl.value) {
           mostrarValorTarifa();
         } else {
           calcularPago();
@@ -89,58 +90,68 @@ function formatearRutInput(e) {
 }
 
 // 1. Eventos RUT Jugador
-document.getElementById('rut').addEventListener('input', function(e) {
-  document.getElementById('rutError').textContent = '';
-  rutUnicoValido = true;
-  formatearRutInput(e);
-});
+const elRut = document.getElementById('rut');
+if (elRut) {
+  elRut.addEventListener('input', function(e) {
+    const errEl = document.getElementById('rutError');
+    if (errEl) errEl.textContent = '';
+    rutUnicoValido = true;
+    formatearRutInput(e);
+  });
 
-document.getElementById('rut').addEventListener('blur', async function(e) {
-  const rutInput = e.target.value;
-  const rutError = document.getElementById('rutError');
+  elRut.addEventListener('blur', async function(e) {
+    const rutInput = e.target.value;
+    const rutError = document.getElementById('rutError');
 
-  if (!rutInput) return;
+    if (!rutInput) return;
 
-  if (!validarRutChileno(rutInput)) {
-    rutError.textContent = 'El RUT del jugador ingresado no es válido.';
-    return;
-  }
-
-  if (API_URL && !API_URL.includes("PEGA_AQUI")) {
-    try {
-      const res = await llamarAPI("verificarRutExistente", { rut: rutInput });
-      const existe = Boolean(res && res.existe);
-      if (existe) {
-        rutError.textContent = 'Este RUT ya se encuentra registrado en el club.';
-        rutUnicoValido = false;
-      } else {
-        rutError.textContent = '';
-        rutUnicoValido = true;
-      }
-    } catch (err) {
-      console.warn('No se pudo verificar el RUT en línea:', err);
+    if (!validarRutChileno(rutInput)) {
+      if (rutError) rutError.textContent = 'El RUT del jugador ingresado no es válido.';
+      return;
     }
-  }
-});
+
+    if (API_URL && !API_URL.includes("PEGA_AQUI")) {
+      try {
+        const res = await llamarAPI("verificarRutExistente", { rut: rutInput });
+        const existe = Boolean(res && res.existe);
+        if (existe) {
+          if (rutError) rutError.textContent = 'Este RUT ya se encuentra registrado en el club.';
+          rutUnicoValido = false;
+        } else {
+          if (rutError) rutError.textContent = '';
+          rutUnicoValido = true;
+        }
+      } catch (err) {
+        console.warn('No se pudo verificar el RUT en línea:', err);
+      }
+    }
+  });
+}
 
 // 2. Eventos RUT Firma Adulto Responsable
-document.getElementById('rutFirmaAdulto').addEventListener('input', function(e) {
-  document.getElementById('rutFirmaAdultoError').textContent = '';
-  formatearRutInput(e);
-});
+const elRutAdulto = document.getElementById('rutFirmaAdulto');
+if (elRutAdulto) {
+  elRutAdulto.addEventListener('input', function(e) {
+    const errEl = document.getElementById('rutFirmaAdultoError');
+    if (errEl) errEl.textContent = '';
+    formatearRutInput(e);
+  });
 
-document.getElementById('rutFirmaAdulto').addEventListener('blur', function(e) {
-  const rutInput = e.target.value;
-  const rutError = document.getElementById('rutFirmaAdultoError');
-  if (rutInput && !validarRutChileno(rutInput)) {
-    rutError.textContent = 'El RUT del adulto responsable no es válido.';
-  } else {
-    rutError.textContent = '';
-  }
-});
+  elRutAdulto.addEventListener('blur', function(e) {
+    const rutInput = e.target.value;
+    const rutError = document.getElementById('rutFirmaAdultoError');
+    if (!rutError) return;
+    if (rutInput && !validarRutChileno(rutInput)) {
+      rutError.textContent = 'El RUT del adulto responsable no es válido.';
+    } else {
+      rutError.textContent = '';
+    }
+  });
+}
 
 function obtenerMensualidadNumerica() {
-  const cat = document.getElementById('categoria').value;
+  const catEl = document.getElementById('categoria');
+  const cat = catEl ? catEl.value : '';
   const fuente = (TARIFAS && TARIFAS[cat]) || TARIFAS_RESPALDO[cat];
   if (fuente && fuente.mensualidad) {
     const limpio = String(fuente.mensualidad).replace(/[^0-9]/g, '');
@@ -343,29 +354,38 @@ function calcularPago() {
 }
 
 function mostrarValorTarifa() {
-  const cat = document.getElementById('categoria').value;
+  const catEl = document.getElementById('categoria');
+  const cat = catEl ? catEl.value : '';
   const precioBox = document.getElementById('precioBox');
   const valorSpan = document.getElementById('valorMensualidad');
   const seccionReglamento = document.getElementById('seccionReglamento');
 
   if (!cat) {
-    precioBox.style.display = 'none';
-    seccionReglamento.classList.add('hidden');
+    if (precioBox) precioBox.style.display = 'none';
+    if (seccionReglamento) seccionReglamento.classList.add('hidden');
     return;
   }
 
   const tarifaObj = (TARIFAS && TARIFAS[cat]) || TARIFAS_RESPALDO[cat] || { mensualidad: "$26.000" };
-  valorSpan.textContent = tarifaObj.mensualidad;
-  precioBox.style.display = 'block';
-  seccionReglamento.classList.remove('hidden');
+  if (valorSpan) valorSpan.textContent = tarifaObj.mensualidad;
+  if (precioBox) precioBox.style.display = 'block';
+  if (seccionReglamento) seccionReglamento.classList.remove('hidden');
   calcularPago();
 }
 
 function irAlPaso2() {
-  document.getElementById('paso1').classList.add('hidden');
-  document.getElementById('formInscripcion').classList.remove('hidden');
+  const paso1 = document.getElementById('paso1');
+  const form = document.getElementById('formInscripcion');
+
+  if (!paso1 || !form) {
+    console.error('Faltan contenedores paso1 o formInscripcion');
+    return;
+  }
+
+  paso1.classList.add('hidden');
+  form.classList.remove('hidden');
   calcularPago();
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function validarRutChileno(rut) {
@@ -383,7 +403,7 @@ function validarRutChileno(rut) {
   let multiplo = 2;
 
   for (let i = cuerpo.length - 1; i >= 0; i--) {
-    suma += parseInt(cuerpo.charAt(i)) * multiplo;
+    suma += parseInt(cuerpo.charAt(i), 10) * multiplo;
     multiplo = multiplo < 7 ? multiplo + 1 : 2;
   }
 
@@ -468,120 +488,129 @@ function descargarResumenFinal() {
 }
 
 // Envío del Formulario
-document.getElementById('formInscripcion').addEventListener('submit', async function(e) {
-  e.preventDefault();
+const formInscripcion = document.getElementById('formInscripcion');
+if (formInscripcion) {
+  formInscripcion.addEventListener('submit', async function(e) {
+    e.preventDefault();
 
-  const rutInput = document.getElementById('rut').value.trim();
-  const rutFirmaAdultoInput = document.getElementById('rutFirmaAdulto').value.trim();
-  const nombreFirmaAdultoInput = document.getElementById('nombreFirmaAdulto').value.trim();
+    const rutInput = (document.getElementById('rut')?.value || '').trim();
+    const rutFirmaAdultoInput = (document.getElementById('rutFirmaAdulto')?.value || '').trim();
+    const nombreFirmaAdultoInput = (document.getElementById('nombreFirmaAdulto')?.value || '').trim();
 
-  const mensaje = document.getElementById('mensajeStatus');
-  const rutError = document.getElementById('rutError');
-  const rutFirmaAdultoError = document.getElementById('rutFirmaAdultoError');
+    const mensaje = document.getElementById('mensajeStatus');
+    const rutError = document.getElementById('rutError');
+    const rutFirmaAdultoError = document.getElementById('rutFirmaAdultoError');
 
-  rutError.textContent = '';
-  rutFirmaAdultoError.textContent = '';
-  mensaje.classList.remove('hidden');
-  mensaje.textContent = '';
-
-  // 1. Validar RUT Jugador (Obligatorio)
-  if (!validarRutChileno(rutInput)) {
-    rutError.textContent = 'El RUT del jugador no es válido. Verifica el formato y dígito verificador.';
-    document.getElementById('rut').focus();
-    return;
-  }
-
-  if (!rutUnicoValido) {
-    rutError.textContent = 'Este RUT ya se encuentra registrado en el club.';
-    document.getElementById('rut').focus();
-    return;
-  }
-
-  // 2. Validar RUT Adulto Responsable si se ingresa
-  if (rutFirmaAdultoInput && !validarRutChileno(rutFirmaAdultoInput)) {
-    rutFirmaAdultoError.textContent = 'El RUT del adulto responsable no es válido. Verifica el formato y dígito verificador.';
-    document.getElementById('rutFirmaAdulto').focus();
-    return;
-  }
-
-  const btn = document.getElementById('btnGuardar');
-  btn.disabled = true;
-  mensaje.style.color = '#333';
-  mensaje.textContent = 'Enviando información...';
-
-  const catSeleccionada = document.getElementById('categoria').value;
-  const calc = calcularResumenFinanciero();
-  const opcionApad = document.getElementById('montoVoluntario').value;
-  const fuenteTarifa = (TARIFAS && TARIFAS[catSeleccionada]) || TARIFAS_RESPALDO[catSeleccionada];
-  const mensualidadNormal = fuenteTarifa ? fuenteTarifa.mensualidad : formatoCLP.format(calc.mensualidadBase);
-  const montoValorMensualidad = calc.esAnioCompleto
-    ? formatoCLP.format(calc.totalAnualConDescuento)
-    : mensualidadNormal;
-
-  const datos = {
-    categoria: catSeleccionada,
-    valorMensualidad: montoValorMensualidad,
-    totalAnualSinDescuento: calc.totalAnualSinDescuento,
-    formaPago: calc.opcionPago,
-    modalidadPago: calc.esAnioCompleto ? 'anio_completo' : 'mensual',
-    periodoContable: calc.periodoContable,
-    mesesACobrar: calc.mesesACobrar,
-    fechaInscripcionRef: calc.fechaInscripcionRef,
-    nombre: document.getElementById('nombre').value.trim(),
-    rut: rutInput,
-    fechaNacimiento: document.getElementById('fechaNacimiento').value,
-    email: document.getElementById('email').value.trim(),
-    montoVoluntario: opcionApad,
-    apadrinamientoActivo: calc.tieneApadrinamiento,
-    opcionApadrinamiento: calc.tieneApadrinamiento ? opcionApad : '',
-    montoMensualApadrinamiento: calc.montoMensualApad,
-    plazoApadrinamiento: calc.tieneApadrinamiento ? calc.plazoApad : '',
-    totalApadrinamiento: calc.totalApadrinamiento,
-    nombreApoderado: document.getElementById('nombreApoderado').value.trim(),
-    telefonoEmergencia: document.getElementById('telefonoEmergencia').value.trim(),
-    rutApoderado: rutFirmaAdultoInput,
-    salud: document.getElementById('salud').value.trim(),
-    seguro: document.getElementById('seguro').value.trim(),
-    enfermedad: document.getElementById('enfermedad').value.trim(),
-    alergia: document.getElementById('alergia').value.trim(),
-    medicamentos: document.getElementById('medicamentos').value.trim(),
-    lesion: document.getElementById('lesion').value.trim(),
-    consentimientoDeportivo: document.getElementById('consentimientoDeportivo').checked ? "SÍ" : "NO",
-    consentimientoImagen: document.getElementById('consentimientoImagen').checked ? "SÍ" : "NO",
-    consentimientoComercial: document.getElementById('consentimientoComercial').checked ? "SÍ" : "NO",
-    nombreFirmaAdulto: nombreFirmaAdultoInput,
-    rutFirmaAdulto: rutFirmaAdultoInput,
-    autorizacion: document.getElementById('autorizacion').checked ? "SÍ" : "NO"
-  };
-
-  textoResumenFinal = construirResumenParaDescarga(datos, calc, null);
-
-  if (API_URL && !API_URL.includes("PEGA_AQUI")) {
-    try {
-      const res = await llamarAPI("registrarInscripcion", { datos });
-      if (res && res.ok === false) {
-        throw new Error(res.error || 'No se pudo completar el registro.');
-      }
-
-      const resultado = res && res.resultado ? res.resultado : res;
-      textoResumenFinal = construirResumenParaDescarga(datos, calc, resultado);
-
-      document.getElementById('encabezadoForm').classList.add('hidden');
-      document.getElementById('formInscripcion').classList.add('hidden');
-      document.getElementById('mensajeStatus').classList.add('hidden');
-      document.getElementById('pantallaAgradecimiento').classList.remove('hidden');
-      window.scrollTo(0, 0);
-    } catch (err) {
+    if (rutError) rutError.textContent = '';
+    if (rutFirmaAdultoError) rutFirmaAdultoError.textContent = '';
+    if (mensaje) {
       mensaje.classList.remove('hidden');
-      mensaje.style.color = 'red';
-      mensaje.textContent = 'Error: ' + (err && err.message ? err.message : 'No se pudo completar el registro.');
-      btn.disabled = false;
+      mensaje.textContent = '';
     }
-  } else {
-    document.getElementById('encabezadoForm').classList.add('hidden');
-    document.getElementById('formInscripcion').classList.add('hidden');
-    document.getElementById('mensajeStatus').classList.add('hidden');
-    document.getElementById('pantallaAgradecimiento').classList.remove('hidden');
-    window.scrollTo(0, 0);
-  }
-});
+
+    // 1. Validar RUT Jugador (Obligatorio)
+    if (!validarRutChileno(rutInput)) {
+      if (rutError) rutError.textContent = 'El RUT del jugador no es válido. Verifica el formato y dígito verificador.';
+      document.getElementById('rut')?.focus();
+      return;
+    }
+
+    if (!rutUnicoValido) {
+      if (rutError) rutError.textContent = 'Este RUT ya se encuentra registrado en el club.';
+      document.getElementById('rut')?.focus();
+      return;
+    }
+
+    // 2. Validar RUT Adulto Responsable si se ingresa
+    if (rutFirmaAdultoInput && !validarRutChileno(rutFirmaAdultoInput)) {
+      if (rutFirmaAdultoError) rutFirmaAdultoError.textContent = 'El RUT del adulto responsable no es válido. Verifica el formato y dígito verificador.';
+      document.getElementById('rutFirmaAdulto')?.focus();
+      return;
+    }
+
+    const btn = document.getElementById('btnGuardar');
+    if (btn) btn.disabled = true;
+    if (mensaje) {
+      mensaje.style.color = '#333';
+      mensaje.textContent = 'Enviando información...';
+    }
+
+    const catSeleccionada = document.getElementById('categoria')?.value || '';
+    const calc = calcularResumenFinanciero();
+    const opcionApad = document.getElementById('montoVoluntario')?.value || 'No Apoya';
+    const fuenteTarifa = (TARIFAS && TARIFAS[catSeleccionada]) || TARIFAS_RESPALDO[catSeleccionada];
+    const mensualidadNormal = fuenteTarifa ? fuenteTarifa.mensualidad : formatoCLP.format(calc.mensualidadBase);
+    const montoValorMensualidad = calc.esAnioCompleto
+      ? formatoCLP.format(calc.totalAnualConDescuento)
+      : mensualidadNormal;
+
+    const datos = {
+      categoria: catSeleccionada,
+      valorMensualidad: montoValorMensualidad,
+      totalAnualSinDescuento: calc.totalAnualSinDescuento,
+      formaPago: calc.opcionPago,
+      modalidadPago: calc.esAnioCompleto ? 'anio_completo' : 'mensual',
+      periodoContable: calc.periodoContable,
+      mesesACobrar: calc.mesesACobrar,
+      fechaInscripcionRef: calc.fechaInscripcionRef,
+      nombre: (document.getElementById('nombre')?.value || '').trim(),
+      rut: rutInput,
+      fechaNacimiento: document.getElementById('fechaNacimiento')?.value || '',
+      email: (document.getElementById('email')?.value || '').trim(),
+      montoVoluntario: opcionApad,
+      apadrinamientoActivo: calc.tieneApadrinamiento,
+      opcionApadrinamiento: calc.tieneApadrinamiento ? opcionApad : '',
+      montoMensualApadrinamiento: calc.montoMensualApad,
+      plazoApadrinamiento: calc.tieneApadrinamiento ? calc.plazoApad : '',
+      totalApadrinamiento: calc.totalApadrinamiento,
+      nombreApoderado: (document.getElementById('nombreApoderado')?.value || '').trim(),
+      telefonoEmergencia: (document.getElementById('telefonoEmergencia')?.value || '').trim(),
+      rutApoderado: rutFirmaAdultoInput,
+      salud: (document.getElementById('salud')?.value || '').trim(),
+      seguro: (document.getElementById('seguro')?.value || '').trim(),
+      enfermedad: (document.getElementById('enfermedad')?.value || '').trim(),
+      alergia: (document.getElementById('alergia')?.value || '').trim(),
+      medicamentos: (document.getElementById('medicamentos')?.value || '').trim(),
+      lesion: (document.getElementById('lesion')?.value || '').trim(),
+      consentimientoDeportivo: document.getElementById('consentimientoDeportivo')?.checked ? "SÍ" : "NO",
+      consentimientoImagen: document.getElementById('consentimientoImagen')?.checked ? "SÍ" : "NO",
+      consentimientoComercial: document.getElementById('consentimientoComercial')?.checked ? "SÍ" : "NO",
+      nombreFirmaAdulto: nombreFirmaAdultoInput,
+      rutFirmaAdulto: rutFirmaAdultoInput,
+      autorizacion: document.getElementById('autorizacion')?.checked ? "SÍ" : "NO"
+    };
+
+    textoResumenFinal = construirResumenParaDescarga(datos, calc, null);
+
+    if (API_URL && !API_URL.includes("PEGA_AQUI")) {
+      try {
+        const res = await llamarAPI("registrarInscripcion", { datos });
+        if (res && res.ok === false) {
+          throw new Error(res.error || 'No se pudo completar el registro.');
+        }
+
+        const resultado = res && res.resultado ? res.resultado : res;
+        textoResumenFinal = construirResumenParaDescarga(datos, calc, resultado);
+
+        document.getElementById('encabezadoForm')?.classList.add('hidden');
+        formInscripcion.classList.add('hidden');
+        document.getElementById('mensajeStatus')?.classList.add('hidden');
+        document.getElementById('pantallaAgradecimiento')?.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        if (mensaje) {
+          mensaje.classList.remove('hidden');
+          mensaje.style.color = 'red';
+          mensaje.textContent = 'Error: ' + (err && err.message ? err.message : 'No se pudo completar el registro.');
+        }
+        if (btn) btn.disabled = false;
+      }
+    } else {
+      document.getElementById('encabezadoForm')?.classList.add('hidden');
+      formInscripcion.classList.add('hidden');
+      document.getElementById('mensajeStatus')?.classList.add('hidden');
+      document.getElementById('pantallaAgradecimiento')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+}
