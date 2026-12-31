@@ -379,50 +379,14 @@ function descargarFormularioBecaPdf() {
     alert('La descarga del formulario de beca solo está disponible en Pago Mensual.');
     return;
   }
-
-  const cat = document.getElementById('categoria')?.value || 'No indicada';
-  const tarifaTexto = document.getElementById('textoTarifaMensual')?.textContent || '$0';
-  const escaparPdf = (t) => String(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-  const stream = [
-    'BT',
-    '/F1 14 Tf',
-    '50 740 Td',
-    '(Old Green Rugby Club - Postulacion a Beca 2027) Tj',
-    '/F1 11 Tf',
-    '0 -28 Td',
-    `(${escaparPdf('Categoria: ' + cat + ' | Mensualidad: ' + tarifaTexto)}) Tj`,
-    '0 -20 Td',
-    '(Modalidad: Pago Mensual sin descuento) Tj',
-    '0 -32 Td',
-    '(Nombre postulante: _____________________________) Tj',
-    '0 -22 Td',
-    '(RUT: ________________________  Telefono: ________) Tj',
-    '0 -22 Td',
-    '(Motivo de postulacion: ___________________________) Tj',
-    'ET'
-  ].join('\n');
-
-  const pdfContent =
-    '%PDF-1.4\n' +
-    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n' +
-    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n' +
-    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n' +
-    `4 0 obj << /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n` +
-    '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n' +
-    'xref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000330 00000 n \n' +
-    'trailer << /Size 6 /Root 1 0 R >>\nstartxref\n400\n%%EOF';
-
-  const blob = new Blob([pdfContent], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'formulario-beca-old-green-2027.pdf';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+const nombreArchivo = 'FormularioPostulacionBeca–Temporada2027.pdf';
+  const link = document.createElement('a');
+  link.href = './' + encodeURIComponent(nombreArchivo);
+  link.download = nombreArchivo;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
-
 function mostrarValorTarifa() {
   const catEl = document.getElementById('categoria');
   const cat = catEl ? catEl.value : '';
