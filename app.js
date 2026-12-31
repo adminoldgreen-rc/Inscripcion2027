@@ -351,11 +351,24 @@ function calcularPago() {
 }
 
 function mostrarValorTarifa() {
-  const cat = document.getElementById('categoria').value;
+  //const cat = document.getElementById('categoria').value;
   const precioBox = document.getElementById('precioBox');
-  const valorSpan = document.getElementById('valorMensualidad');
-  const seccionReglamento = document.getElementById('seccionReglamento');
+  //const valorSpan = document.getElementById('valorMensualidad');
+  //const seccionReglamento = document.getElementById('seccionReglamento');
+  const select = document.getElementById("categoria");
+  const detalle = document.getElementById("detalleCategoria");
+  const valorMensualidad = document.getElementById("valorMensualidad");
+  const categoria = select ? select.value : "";
 
+  if (!categoria) {
+    if (detalle) detalle.classList.add("hidden");
+    if (valorMensualidad) valorMensualidad.textContent = "$0";
+    return;
+  }
+
+  if (detalle) detalle.classList.remove("hidden");
+  // ...mantén aquí el cálculo de tarifa y llamada a calcularPago()
+}
   if (!cat) {
     precioBox.style.display = 'none';
     seccionReglamento.classList.add('hidden');
