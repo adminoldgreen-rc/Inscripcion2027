@@ -152,6 +152,15 @@ input[type="radio"] {
   margin-bottom: 8px;
   font-size: 1.05rem;
 }
+#precioBox {
+  margin-bottom: 16px;
+}
+
+.bloque-avisos-2027,
+.seccion-pago,
+.aviso-arusa {
+  margin-top: 16px;
+}
 
 .reglamento-box {
   background-color: #f8f9fa;
