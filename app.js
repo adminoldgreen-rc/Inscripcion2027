@@ -46,7 +46,6 @@ async function llamarAPI(accion, payload = {}) {
 
 window.addEventListener('DOMContentLoaded', async function() {
   calcularPago();
-  actualizarEstadoBeca();
 
   const elFechaIns = document.getElementById('fechaInscripcion');
   if (elFechaIns) {
@@ -292,105 +291,6 @@ function calcularResumenFinanciero() {
   };
 }
 
-function actualizarEstadoBeca() {
-  const radioPago = document.querySelector('input[name="formaPago"]:checked');
-  const esMensual = !radioPago || radioPago.value === 'mensual';
-
-  const bloqueBeca = document.getElementById('bloqueBecaMensual');
-  const labelBeca = bloqueBeca ? bloqueBeca.querySelector('.checkbox-simple') : null;
-  const chkBeca = document.getElementById('chkSolicitarBeca');
-  const contDescarga = document.getElementById('contenedorDescargaBeca');
-  const btnDescarga = document.getElementById('btnDescargarBecaPdf');
-
-  if (!chkBeca || !contDescarga || !btnDescarga) return;
-
-  if (!esMensual) {
-    chkBeca.checked = false;
-    chkBeca.disabled = true;
-    if (bloqueBeca) {
-      bloqueBeca.classList.remove('hidden');
-      bloqueBeca.classList.add('beca-deshabilitada');
-    }
-    if (labelBeca) labelBeca.setAttribute('aria-disabled', 'true');
-    contDescarga.classList.add('hidden');
-    btnDescarga.disabled = true;
-    return;
-  }
-
-  chkBeca.disabled = false;
-  if (bloqueBeca) {
-    bloqueBeca.classList.remove('hidden', 'beca-deshabilitada');
-  }
-  if (labelBeca) labelBeca.removeAttribute('aria-disabled');
-
-  if (chkBeca.checked) {
-    contDescarga.classList.remove('hidden');
-    btnDescarga.disabled = false;
-  } else {
-    contDescarga.classList.add('hidden');
-    btnDescarga.disabled = true;
-  }
-}
-
-function descargarFormularioBecaPdf() {
-  const chkBeca = document.getElementById('chkSolicitarBeca');
-  const radioPago = document.querySelector('input[name="formaPago"]:checked');
-  if (!chkBeca || !chkBeca.checked || (radioPago && radioPago.value !== 'mensual')) {
-    alert('La descarga del formulario de beca solo está disponible al activar la opción en Pago Mensual.');
-    return;
-  }
-
-  // Si prefieres un PDF estático en tu repo, descomenta este bloque y elimina la generación manual:
-  // const link = document.createElement('a');
-  // link.href = 'formulario-beca-2027.pdf';
-  // link.download = 'formulario-beca-old-green-2027.pdf';
-  // document.body.appendChild(link);
-  // link.click();
-  // document.body.removeChild(link);
-  // return;
-
-  const cat = document.getElementById('categoria')?.value || 'No indicada';
-  const escaparPdf = (t) => String(t).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-  const stream = [
-    'BT',
-    '/F1 14 Tf',
-    '50 740 Td',
-    '(Old Green Rugby Club - Solicitud de Beca 2027) Tj',
-    '/F1 11 Tf',
-    '0 -28 Td',
-    `(${escaparPdf('Categoria seleccionada: ' + cat)}) Tj`,
-    '0 -20 Td',
-    '(Modalidad: Pago Mensual) Tj',
-    '0 -32 Td',
-    '(Nombre postulante: _____________________________) Tj',
-    '0 -22 Td',
-    '(RUT: ________________________  Telefono: ________) Tj',
-    '0 -22 Td',
-    '(Motivo de solicitud: _____________________________) Tj',
-    'ET'
-  ].join('\n');
-
-  const pdfContent =
-    '%PDF-1.4\n' +
-    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n' +
-    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n' +
-    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n' +
-    `4 0 obj << /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n` +
-    '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n' +
-    'xref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000330 00000 n \n' +
-    'trailer << /Size 6 /Root 1 0 R >>\nstartxref\n400\n%%EOF';
-
-  const blob = new Blob([pdfContent], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'formulario-beca-old-green-2027.pdf';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
 function calcularPago() {
   const calc = calcularResumenFinanciero();
   const contenedorDetalle = document.getElementById('detallePago');
@@ -422,37 +322,35 @@ function calcularPago() {
     }
   }
 
-  if (contenedorDetalle) {
-    const etiquetaMeses = calc.mesesACobrar === 1 ? 'mes' : 'meses';
+  if (!contenedorDetalle) return;
 
-    if (!calc.esAnioCompleto) {
-      let htmlMensual = `
-        <strong>Resumen Pago Mensual:</strong><br>
-        • Período contable: <strong>${calc.periodoContable}</strong> (${calc.mesesACobrar} ${etiquetaMeses})<br>
-        • Valor Mensualidad: <strong>${formatoCLP.format(calc.mensualidadBase)}</strong><br>
-        • <strong>Total anualidad (sin descuento): ${formatoCLP.format(calc.totalAnualSinDescuento)}</strong>
-      `;
-      if (calc.tieneApadrinamiento) {
-        htmlMensual += `<br>• Apadrinamiento (${calc.plazoApad}): <strong>${formatoCLP.format(calc.totalApadrinamiento)}</strong>`;
-        htmlMensual += `<br>• <strong>Total a pagar hoy (1ª cuota + apadrinamiento): ${formatoCLP.format(calc.totalGeneral)}</strong>`;
-      }
-      contenedorDetalle.innerHTML = htmlMensual;
-    } else {
-      let htmlAnual = `
-        <strong>Resumen Pago Año Completo (15% Dcto.):</strong><br>
-        • Período contable: <strong>${calc.periodoContable}</strong> (${calc.mesesACobrar} ${etiquetaMeses})<br>
-        • Valor mensualidad con 15% dcto.: <strong>${formatoCLP.format(calc.mensualidadConDescuento)}</strong> (antes ${formatoCLP.format(calc.mensualidadBase)})<br>
-        • <strong>Total Año Completo a pagar: ${formatoCLP.format(calc.totalAnualConDescuento)}</strong>
-      `;
-      if (calc.tieneApadrinamiento) {
-        htmlAnual += `<br>• Apadrinamiento (${calc.plazoApad}): <strong>${formatoCLP.format(calc.totalApadrinamiento)}</strong>`;
-        htmlAnual += `<br>• <strong>Total a pagar: ${formatoCLP.format(calc.totalGeneral)}</strong>`;
-      }
-      contenedorDetalle.innerHTML = htmlAnual;
+  const etiquetaMeses = calc.mesesACobrar === 1 ? 'mes' : 'meses';
+
+  if (!calc.esAnioCompleto) {
+    let htmlMensual = `
+      <strong>Resumen Pago Mensual:</strong><br>
+      • Período contable: <strong>${calc.periodoContable}</strong> (${calc.mesesACobrar} ${etiquetaMeses})<br>
+      • Valor Mensualidad: <strong>${formatoCLP.format(calc.mensualidadBase)}</strong><br>
+      • <strong>Total anualidad (sin descuento): ${formatoCLP.format(calc.totalAnualSinDescuento)}</strong>
+    `;
+    if (calc.tieneApadrinamiento) {
+      htmlMensual += `<br>• Apadrinamiento (${calc.plazoApad}): <strong>${formatoCLP.format(calc.totalApadrinamiento)}</strong>`;
+      htmlMensual += `<br>• <strong>Total a pagar hoy (1ª cuota + apadrinamiento): ${formatoCLP.format(calc.totalGeneral)}</strong>`;
     }
+    contenedorDetalle.innerHTML = htmlMensual;
+  } else {
+    let htmlAnual = `
+      <strong>Resumen Pago Año Completo (15% Dcto.):</strong><br>
+      • Período contable: <strong>${calc.periodoContable}</strong> (${calc.mesesACobrar} ${etiquetaMeses})<br>
+      • Valor mensualidad con 15% dcto.: <strong>${formatoCLP.format(calc.mensualidadConDescuento)}</strong> (antes ${formatoCLP.format(calc.mensualidadBase)})<br>
+      • <strong>Total Año Completo a pagar: ${formatoCLP.format(calc.totalAnualConDescuento)}</strong>
+    `;
+    if (calc.tieneApadrinamiento) {
+      htmlAnual += `<br>• Apadrinamiento (${calc.plazoApad}): <strong>${formatoCLP.format(calc.totalApadrinamiento)}</strong>`;
+      htmlAnual += `<br>• <strong>Total a pagar: ${formatoCLP.format(calc.totalGeneral)}</strong>`;
+    }
+    contenedorDetalle.innerHTML = htmlAnual;
   }
-
-  actualizarEstadoBeca();
 }
 
 function mostrarValorTarifa() {
@@ -533,7 +431,6 @@ function construirResumenParaDescarga(datos, calc, respuestaServidor) {
     "Período contable: " + calc.periodoContable,
     "Mensualidad base: " + formatoCLP.format(calc.mensualidadBase),
     "Modalidad de pago: " + (calc.esAnioCompleto ? "Pago Año Completo (15% descuento)" : "Pago Mensual"),
-    "Solicita formulario de beca: " + (datos.solicitaBeca || "NO"),
     calc.esAnioCompleto
       ? "Total Año Completo (" + calc.mesesACobrar + " meses, con descuento): " + formatoCLP.format(calc.totalAnualConDescuento)
       : "Total anualidad (" + calc.mesesACobrar + " meses, sin descuento): " + formatoCLP.format(calc.totalAnualSinDescuento),
@@ -640,7 +537,6 @@ if (formInscripcion) {
 
     const catSeleccionada = document.getElementById('categoria')?.value || '';
     const calc = calcularResumenFinanciero();
-    const solicitaBeca = !calc.esAnioCompleto && Boolean(document.getElementById('chkSolicitarBeca')?.checked);
     const opcionApad = document.getElementById('montoVoluntario')?.value || 'No Apoya';
     const fuenteTarifa = (TARIFAS && TARIFAS[catSeleccionada]) || TARIFAS_RESPALDO[catSeleccionada];
     const mensualidadNormal = fuenteTarifa ? fuenteTarifa.mensualidad : formatoCLP.format(calc.mensualidadBase);
@@ -654,7 +550,6 @@ if (formInscripcion) {
       totalAnualSinDescuento: calc.totalAnualSinDescuento,
       formaPago: calc.opcionPago,
       modalidadPago: calc.esAnioCompleto ? 'anio_completo' : 'mensual',
-      solicitaBeca: solicitaBeca ? "SÍ" : "NO",
       periodoContable: calc.periodoContable,
       mesesACobrar: calc.mesesACobrar,
       fechaInscripcionRef: calc.fechaInscripcionRef,

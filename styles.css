@@ -209,40 +209,6 @@ input[type="radio"] {
   line-height: 1.55;
 }
 
-/* Beca en Pago Mensual */
-#bloqueBecaMensual {
-  margin: 8px 0 14px 12px;
-  padding: 10px 12px;
-  background-color: #f0fdf4;
-  border-left: 3px solid #2d6a4f;
-  border-radius: 6px;
-}
-
-#contenedorDescargaBeca {
-  margin-top: 8px;
-}
-
-#btnDescargarBecaPdf {
-  background-color: #0284c7;
-  min-height: 42px;
-  padding: 10px 16px;
-  font-size: 0.92rem;
-}
-
-#btnDescargarBecaPdf:hover {
-  background-color: #0369a1;
-}
-
-.beca-deshabilitada {
-  opacity: 0.55;
-  pointer-events: none;
-  user-select: none;
-}
-
-.beca-deshabilitada input[type="checkbox"] {
-  cursor: not-allowed;
-}
-
 .aviso-arusa {
   margin-bottom: 18px;
   padding: 14px;
@@ -514,14 +480,6 @@ button:disabled {
 
   .btn-download {
     display: inline-flex;
-    width: auto;
-  }
-
-  #bloqueBecaMensual {
-    margin-left: 26px;
-  }
-
-  #btnDescargarBecaPdf {
     width: auto;
   }
 
