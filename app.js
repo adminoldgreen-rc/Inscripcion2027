@@ -297,7 +297,7 @@ function calcularPago() {
   const textoTarifaMensual = document.getElementById('textoTarifaMensual');
   const bloquePlazo = document.getElementById('bloquePlazoApadrinamiento');
   const resumenApadEl = document.getElementById('resumenApadrinamiento');
-
+actualizarEstadoBeca();
   if (textoTarifaMensual) {
     textoTarifaMensual.textContent = formatoCLP.format(calc.mensualidadBase);
   }
@@ -358,28 +358,26 @@ function actualizarEstadoBeca() {
 
   const bloqueBeca = document.getElementById('bloqueBecaMensual');
   const btnDescarga = document.getElementById('btnDescargarBecaPdf');
-
   if (!btnDescarga) return;
 
-  if (!esMensual) {
-    btnDescarga.disabled = true;
-    btnDescarga.setAttribute('aria-disabled', 'true');
-    if (bloqueBeca) bloqueBeca.classList.add('beca-deshabilitada');
-    return;
-  }
+  btnDescarga.disabled = !esMensual;
+  btnDescarga.setAttribute('aria-disabled', String(!esMensual));
+  btnDescarga.tabIndex = esMensual ? 0 : -1;
 
-  btnDescarga.disabled = false;
-  btnDescarga.removeAttribute('aria-disabled');
-  if (bloqueBeca) bloqueBeca.classList.remove('beca-deshabilitada');
+  if (bloqueBeca) {
+    bloqueBeca.classList.toggle('beca-deshabilitada', !esMensual);
+  }
 }
 
 function descargarFormularioBecaPdf() {
   const radioPago = document.querySelector('input[name="formaPago"]:checked');
-  if (radioPago && radioPago.value !== 'mensual') {
-    alert('La descarga del formulario de beca solo está disponible en Pago Mensual.');
+  const btnDescarga = document.getElementById('btnDescargarBecaPdf');
+
+  if ((radioPago && radioPago.value !== 'mensual') || btnDescarga?.disabled) {
     return;
   }
-const nombreArchivo = 'FormularioPostulacionBeca2027.pdf';
+
+  const nombreArchivo = 'FormularioPostulacionBeca2027.pdf';
   const link = document.createElement('a');
   link.href = './' + encodeURIComponent(nombreArchivo);
   link.download = nombreArchivo;
