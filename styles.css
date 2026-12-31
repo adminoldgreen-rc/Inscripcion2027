@@ -503,12 +503,17 @@ button:disabled {
 }
 
 #bloqueBecaMensual.beca-deshabilitada {
-  opacity: 0.55;
-  pointer-events: none;
+pointer-events: none;
+  user-select: none;
 }
 
-#btnDescargarBecaPdf:disabled {
-  background-color: #94a3b8;
-  color: #f8fafc;
+#btnDescargarBecaPdf:disabled,
+#btnDescargarBecaPdf[aria-disabled="true"] {
+  background-color: #cbd5e1;
+  color: #64748b;
+  border-color: #94a3b8;
   cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  opacity: 0.75;
 }
