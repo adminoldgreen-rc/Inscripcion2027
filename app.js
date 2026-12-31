@@ -25,7 +25,6 @@ const formatoCLP = new Intl.NumberFormat('es-CL', {
 });
 
 let TARIFAS = Object.assign({}, TARIFAS_RESPALDO);
-let leyoReglamento = false;
 let rutUnicoValido = true;
 let textoResumenFinal = "";
 
@@ -56,13 +55,6 @@ window.addEventListener('DOMContentLoaded', async function() {
   const elPlazo = document.getElementById('plazoApadrinamiento');
   if (elPlazo) {
     elPlazo.addEventListener('change', calcularPago);
-  }
-
-  const btnDescargar = document.getElementById('btnDescargarReglamento');
-  if (btnDescargar) {
-    btnDescargar.addEventListener('click', function() {
-      leyoReglamento = true;
-    });
   }
 
   // Cargar tarifas desde Google Sheets si API_URL está configurada
@@ -370,12 +362,6 @@ function mostrarValorTarifa() {
 }
 
 function irAlPaso2() {
-  const acepto = document.getElementById('aceptoReglamento').checked;
-  if (!acepto) {
-    alert('Debes aceptar las condiciones del reglamento interno para continuar.');
-    return;
-  }
-
   document.getElementById('paso1').classList.add('hidden');
   document.getElementById('formInscripcion').classList.remove('hidden');
   calcularPago();
@@ -455,8 +441,6 @@ function construirResumenParaDescarga(datos, calc, respuestaServidor) {
     "RUT adulto responsable: " + (datos.rutFirmaAdulto || "-"),
     "",
     "--- 6. ACUERDOS Y CONSENTIMIENTOS REGISTRADOS ---",
-    "- Reglamento Interno aceptado: " + (datos.aceptoReglamentoCheckbox ? "SÍ" : "NO"),
-    "- Reglamento Interno descargado: " + (datos.leyoReglamento ? "SÍ" : "NO"),
     "- Gestión Deportiva y Salud: " + datos.consentimientoDeportivo,
     "- Difusión Institucional e Imagen: " + datos.consentimientoImagen,
     "- Comunicaciones Comerciales y Auspicios: " + datos.consentimientoComercial,
@@ -525,8 +509,6 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
   mensaje.style.color = '#333';
   mensaje.textContent = 'Enviando información...';
 
-  const aceptoReglamentoCheckbox = Boolean(document.getElementById('aceptoReglamento')?.checked);
-  const aceptoReglamentoGuardado = Boolean(leyoReglamento);
   const catSeleccionada = document.getElementById('categoria').value;
   const calc = calcularResumenFinanciero();
   const opcionApad = document.getElementById('montoVoluntario').value;
@@ -545,9 +527,6 @@ document.getElementById('formInscripcion').addEventListener('submit', async func
     periodoContable: calc.periodoContable,
     mesesACobrar: calc.mesesACobrar,
     fechaInscripcionRef: calc.fechaInscripcionRef,
-    leyoReglamento: Boolean(leyoReglamento),
-    aceptoReglamentoCheckbox: aceptoReglamentoCheckbox,
-    aceptoReglamentoGuardado: aceptoReglamentoGuardado,
     nombre: document.getElementById('nombre').value.trim(),
     rut: rutInput,
     fechaNacimiento: document.getElementById('fechaNacimiento').value,
