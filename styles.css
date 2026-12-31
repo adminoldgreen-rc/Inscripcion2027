@@ -405,6 +405,17 @@ button:disabled {
   display: none !important;
 }
 
+.bloque-avisos-2027 {
+  margin-left: 16px;
+}
+
+.bloque-avisos-2027 .reglamento-box {
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: 12px;
+  padding-left: 14px;
+}
+
 #mensajeStatus {
   margin-top: 16px;
   font-weight: bold;
